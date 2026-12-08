@@ -15,8 +15,7 @@ dependencies = [
 	# numpy>=2.2 is oldest supported version in Q4 2026, numpy 2.1 has vulnerability issues
 	"numpy>=2.2.0",
 	# pandas>=2.2.2 supports numpy 2: https://github.com/Deltares/dfm_tools/issues/1330
-	# TODO: pandas 3.1 gives many additional Pandas4Warnings, fix in https://github.com/Deltares-research/kenmerkendewaarden/issues/318
-	"pandas>=2.2.2,<3.1",
+	"pandas>=2.2.2",
 	# matplotlib>=3.10.7 fixed deprecationwarnings emitted by pyparsing
 	"matplotlib>=3.10.7",
 	# netcdf4>=1.7.5 resolves numpy 2.5 shape warning
@@ -25,8 +24,8 @@ dependencies = [
 	"xarray>=2024.7.0",
 	# rws-ddlpy>=0.11.0 consistently writes strings as char arrays
 	"rws-ddlpy>=0.11.0",
-	# hatyan>=2.14.0 support for pandas 3
-	"hatyan>=2.14.0",
+	# hatyan>=2.15.0 support for pandas 3.1
+	"hatyan>=2.15.0",
 	# statsmodels>=0.14.6 added support for pandas 3
 	"statsmodels>=0.14.6",
 	#pyproj>=3.4.0 is the first version to support Python 3.11
@@ -132,7 +131,7 @@ matplotlib = "==3.10.7"
 netcdf4 = "==1.7.5"
 xarray = "==2024.7.0"
 rws-ddlpy = "==0.11.0"
-hatyan = "==2.14.0"
+hatyan = "==2.15.0"
 statsmodels = "==0.14.6"
 pyproj = "==3.4.0"
 
