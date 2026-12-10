@@ -12,7 +12,7 @@ def _get_default_station_lists() -> dict[str, dict[str, list[str]]]:
         return json.load(file)
 
 
-def get_default_stations(Region: str) -> dict[str, list[str]]:
+def get_default_stations(region: str) -> dict[str, list[str]]:
     """ Return default discharge and water-level stations for a region.
     The function returns a dictionary containing the default WADAR
     location codes for discharge (meas_q) and water-level (meas_wl)
