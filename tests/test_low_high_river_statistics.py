@@ -49,10 +49,15 @@ def test_calc_periods_below_threshold_returns_minimum_dates_and_breaks_at_missin
 
     periods = calc_periods_below_threshold(series, threshold=100)
 
-    assert periods[["start", "end"]].values.tolist() == [
-        [pd.Timestamp("2020-01-02"), pd.Timestamp("2020-01-02")],
-        [pd.Timestamp("2020-01-04"), pd.Timestamp("2020-01-05")],
-    ]
+    expected = pd.DataFrame({
+        "start": pd.to_datetime(["2020-01-02", "2020-01-04"]),
+        "end": pd.to_datetime(["2020-01-02", "2020-01-05"]),
+    })
+
+    pd.testing.assert_frame_equal(
+        periods[["start", "end"]].reset_index(drop=True),
+        expected,
+    )
     assert periods["duration_days"].tolist() == [1, 2]
     assert periods["minimum_value"].tolist() == [99, 50]
     assert periods.columns.tolist() == [
