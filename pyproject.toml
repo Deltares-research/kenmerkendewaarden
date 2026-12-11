@@ -74,6 +74,9 @@ examples = [
 [tool.setuptools]
 packages = ["kenmerkendewaarden"]
 
+[tool.setuptools.package-data]
+kenmerkendewaarden = ["*.json"]
+
 [tool.setuptools.dynamic]
 version = {attr = "kenmerkendewaarden.__version__"}
 

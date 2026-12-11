@@ -5,6 +5,7 @@
 This release supports Python 3.11 and higher.
 
 ### Feat
+- initial generic river low- and high-flow statistics
 - locations catalog consistent with measurements by replacing custom caching by ddlpy caching in [#269](https://github.com/Deltares-research/kenmerkendewaarden/pull/269)
 - subset locations with Hoedanigheid MSL/NAP in [#276](https://github.com/Deltares-research/kenmerkendewaarden/pull/276)
 - alignment of peak detection code in [#277](https://github.com/Deltares-research/kenmerkendewaarden/pull/277)
