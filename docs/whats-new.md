@@ -2,6 +2,8 @@
 
 ## UNRELEASED
 
+This release supports Python 3.11 and higher.
+
 ### Feat
 - initial generic river low- and high-flow statistics
 - locations catalog consistent with measurements by replacing custom caching by ddlpy caching in [#269](https://github.com/Deltares-research/kenmerkendewaarden/pull/269)

@@ -234,9 +234,9 @@ def compute_expected_counts(ser_meas, freq):
     # compute median freq, the mean could be skewed in case of large gaps
     median_freq = df_meas.groupby(period_index)["timediff"].median()
     if freq == "Y":
-        days_inperiod = median_freq.index.dayofyear
+        days_inperiod = median_freq.index.day_of_year
     elif freq == "M":
-        days_inperiod = median_freq.index.daysinmonth
+        days_inperiod = median_freq.index.days_in_month
     else:
         raise ValueError(f"invalid freq: '{freq}'")
     days_inperiod_td = pd.to_timedelta(days_inperiod, unit="D")
