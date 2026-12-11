@@ -177,8 +177,8 @@ def calc_periods_below_threshold(
 
 def calc_mean_values_for_period(
     series: pd.Series,
-    start_date: str = "05-01",
-    end_date: str = "10-31",
+    start_date: str = "01-05",
+    end_date: str = "31-10",
 ) -> pd.DataFrame:
     """
     Calculate the mean of daily mean values over a recurring period.

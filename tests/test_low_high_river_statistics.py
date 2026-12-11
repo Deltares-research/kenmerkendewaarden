@@ -1,8 +1,9 @@
+import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
-import matplotlib
-
+import kenmerkendewaarden as kw
 from kenmerkendewaarden.low_high_river_statistics import (
     calc_daily_mean_values,
     calc_independent_flood_peaks,
@@ -15,8 +16,6 @@ from kenmerkendewaarden.low_high_river_statistics import (
     plot_river_thresholds,
     save_river_statistics_plots,
 )
-import kenmerkendewaarden as kw
-
 matplotlib.use("Agg", force=True)
 
 
@@ -80,14 +79,16 @@ def test_calc_mean_values_for_period_uses_configurable_date_boundaries():
     result = calc_mean_values_for_period(
         series, start_date="01-05", end_date="31-10"
     )
+    default = calc_mean_values_for_period(series)
 
     assert result.to_dict("records") == [
         {"period": "2020", "mean_discharge": 200.0, "number_of_days": 2}
     ]
+    assert default.equals(result)
     custom = calc_mean_values_for_period(
         series, start_date="30-04", end_date="01-11"
     )
-    assert custom.loc[0, "mean_discharge"] == 600
+    assert custom.loc[0, "mean_discharge"] == pytest.approx(600)
 
 
 @pytest.mark.unittest
@@ -108,7 +109,11 @@ def test_calc_mean_values_for_period_handles_year_crossing_dates():
 
 
 @pytest.mark.unittest
-@pytest.mark.parametrize("date", ["2020-05-01", "31-02"])
+@pytest.mark.parametrize(
+    "date",
+    ["2020-05-01", "31-02"],
+    ids=["wrong_format", "invalid_calendar_date"],
+)
 def test_calc_mean_values_for_period_rejects_invalid_date_format_or_date(date):
     series = pd.Series([1], index=pd.to_datetime(["2020-05-01"]))
 
@@ -223,6 +228,250 @@ def test_calc_independent_flood_peaks_uses_threshold_column_name():
 
 
 @pytest.mark.unittest
+def test_calc_daily_mean_values_returns_empty_series_for_empty_input():
+    series = pd.Series(
+        dtype=float,
+        index=pd.DatetimeIndex([]),
+        name="discharge",
+    )
+
+    daily = calc_daily_mean_values(series)
+
+    assert daily.empty
+    assert daily.name == "discharge"
+    assert daily.index.name == "date"
+
+
+@pytest.mark.unittest
+def test_calc_independent_flood_peaks_requires_series():
+    with pytest.raises(TypeError, match="series must be a pandas Series"):
+        calc_independent_flood_peaks(
+            [0, 200],
+            thresholds=pd.DataFrame(
+                {
+                    "return period": [2, 5],
+                    "discharge": [100, 150],
+                }
+            ),
+        )
+
+
+@pytest.mark.unittest
+@pytest.mark.parametrize(
+    ("minimum_separation_days", "message"),
+    [
+        (True, "finite number"),
+        ([], "finite number"),
+        ("invalid", "finite number"),
+        (np.inf, "finite number"),
+        (-1, "non-negative"),
+    ],
+    ids=[
+        "boolean",
+        "list",
+        "string",
+        "infinite",
+        "negative",
+    ],
+)
+def test_calc_independent_flood_peaks_rejects_invalid_separation(
+    minimum_separation_days, message
+):
+    series = pd.Series(
+        [0, 200],
+        index=pd.date_range("2020-01-01", periods=2),
+        name="discharge",
+    )
+    thresholds = pd.DataFrame(
+        {"return period": [2, 5], "discharge": [100, 150]}
+    )
+
+    with pytest.raises(ValueError, match=message):
+        calc_independent_flood_peaks(
+            series,
+            thresholds=thresholds,
+            minimum_separation_days=minimum_separation_days,
+        )
+
+
+@pytest.mark.unittest
+@pytest.mark.parametrize(
+    "threshold",
+    ["invalid", np.inf],
+    ids=["string", "infinite"],
+)
+def test_calc_periods_below_threshold_rejects_invalid_threshold(threshold):
+    series = pd.Series([1], index=pd.to_datetime(["2020-01-01"]))
+
+    with pytest.raises(ValueError, match="threshold must be a finite number"):
+        calc_periods_below_threshold(series, threshold=threshold)
+
+
+@pytest.mark.unittest
+def test_calc_periods_below_threshold_returns_empty_when_no_values_are_below():
+    series = pd.Series(
+        [10, 11],
+        index=pd.date_range("2020-01-01", periods=2),
+        name="discharge",
+    )
+
+    periods = calc_periods_below_threshold(series, threshold=10)
+
+    assert periods.empty
+    assert periods.columns.tolist() == [
+        "start",
+        "end",
+        "duration_days",
+        "minimum_discharge",
+        "minimum_date",
+        "mean_discharge",
+    ]
+
+
+@pytest.mark.unittest
+def test_calc_mean_values_for_period_returns_empty_for_empty_or_unselected_data():
+    empty_series = pd.Series(
+        dtype=float,
+        index=pd.DatetimeIndex([]),
+        name="discharge",
+    )
+    outside_period = pd.Series(
+        [1],
+        index=pd.to_datetime(["2020-01-01"]),
+        name="discharge",
+    )
+
+    empty_result = calc_mean_values_for_period(empty_series)
+    unselected_result = calc_mean_values_for_period(outside_period)
+
+    assert empty_result.empty
+    assert unselected_result.empty
+    assert empty_result.columns.tolist() == [
+        "period",
+        "mean_discharge",
+        "number_of_days",
+    ]
+
+
+@pytest.mark.unittest
+@pytest.mark.parametrize(
+    "number",
+    [True, 0, -1, 1.5, "2"],
+    ids=["boolean", "zero", "negative", "float", "string"],
+)
+def test_calc_top_daily_mean_values_rejects_invalid_number(number):
+    series = pd.Series([1], index=pd.to_datetime(["2020-01-01"]))
+
+    with pytest.raises(ValueError, match="positive integer"):
+        calc_top_daily_mean_values(series, number=number)
+
+
+@pytest.mark.unittest
+def test_calc_independent_flood_peaks_returns_empty_when_no_threshold_is_exceeded():
+    series = pd.Series(
+        [100, 99, 100],
+        index=pd.date_range("2020-01-01", periods=3),
+        name="discharge",
+    )
+    thresholds = pd.DataFrame(
+        {"return period": [2, 5], "discharge": [100, 150]}
+    )
+
+    peaks = calc_independent_flood_peaks(series, thresholds=thresholds)
+
+    assert peaks.empty
+    assert peaks.columns.tolist() == [
+        "category",
+        "return_period_lower",
+        "return_period_upper",
+        "discharge_threshold_lower",
+        "discharge_threshold_upper",
+        "event_start",
+        "event_end",
+        "peak_dm_date",
+        "peak_dm_discharge",
+        "peak_date",
+        "peak_discharge",
+    ]
+
+
+@pytest.mark.unittest
+@pytest.mark.parametrize(
+    ("thresholds", "error", "message"),
+    [
+        ([], TypeError, "pandas DataFrame"),
+        (
+            pd.DataFrame({"discharge": [100, 150]}),
+            ValueError,
+            "return period",
+        ),
+        (
+            pd.DataFrame({"return period": [2, 5]}),
+            ValueError,
+            "exactly one",
+        ),
+        (
+            pd.DataFrame(
+                {
+                    "return period": [2, 5],
+                    "discharge": [100, 150],
+                    "water_level": [1, 2],
+                }
+            ),
+            ValueError,
+            "exactly one",
+        ),
+        (
+            pd.DataFrame({"return period": [2, 5], "": [100, 150]}),
+            ValueError,
+            "non-empty name",
+        ),
+        (
+            pd.DataFrame({"return period": [2], "discharge": [100]}),
+            ValueError,
+            "at least two finite rows",
+        ),
+        (
+            pd.DataFrame(
+                {"return period": [2, 5], "discharge": [100, np.inf]}
+            ),
+            ValueError,
+            "at least two finite rows",
+        ),
+        (
+            pd.DataFrame(
+                {"return period": [0, 5], "discharge": [100, 150]}
+            ),
+            ValueError,
+            "return periods must be positive",
+        ),
+
+    ],
+    ids=[
+        "not_dataframe",
+        "missing_return_period",
+        "missing_value_column",
+        "multiple_value_columns",
+        "empty_column_name",
+        "insufficient_rows",
+        "infinite_value",
+        "non_positive_return_period",
+    ],
+)
+def test_calc_independent_flood_peaks_validates_threshold_table(
+    thresholds, error, message
+):
+    series = pd.Series(
+        [0, 200],
+        index=pd.date_range("2020-01-01", periods=2),
+        name="discharge",
+    )
+
+    with pytest.raises(error, match=message):
+        calc_independent_flood_peaks(series, thresholds=thresholds)
+
+
+@pytest.mark.unittest
 def test_plot_low_high_river_statistics_shows_period_thresholds_and_events():
     dates = pd.date_range("2020-01-01", periods=12, freq="D")
     series = pd.Series(
@@ -250,7 +499,6 @@ def test_plot_low_high_river_statistics_shows_period_thresholds_and_events():
     assert len(ax.collections) == 3
     assert len(ax.patches) == 4
     assert not ax.texts
-    import matplotlib.pyplot as plt
 
     plt.close(fig)
 
@@ -289,14 +537,79 @@ def test_standalone_plot_functions_can_share_axes():
     assert len(ax.lines) == 4
     assert len(ax.collections) == 3
     assert len(ax.patches) == 4
-    import matplotlib.pyplot as plt
 
     plt.close(ax.figure)
 
 
 @pytest.mark.unittest
+def test_plot_independent_flood_peaks_creates_axes_and_shows_timeseries():
+    daily = pd.Series(
+        [0, 200, 0],
+        index=pd.date_range("2020-01-01", periods=3),
+        name="discharge",
+    )
+    thresholds = pd.DataFrame(
+        {"return period": [2, 5], "discharge": [100, 150]}
+    )
+    peaks = calc_independent_flood_peaks(daily, thresholds=thresholds)
+
+    fig, ax = plot_independent_flood_peaks(daily=daily, peaks=peaks)
+
+    assert ax.figure is fig
+    assert len(ax.lines) == 1
+    assert ax.lines[0].get_label() == "Daily mean"
+    plt.close(fig)
+
+
+@pytest.mark.unittest
+def test_plot_river_thresholds_creates_axes_and_plots_low_flow_threshold():
+    fig, ax = plot_river_thresholds(low_flow_threshold=25)
+
+    assert ax.figure is fig
+    assert len(ax.lines) == 1
+    np.testing.assert_array_equal(
+        ax.lines[0].get_ydata(),
+        [25, 25],
+    )
+    plt.close(fig)
+
+
+@pytest.mark.unittest
+def test_plot_low_high_river_statistics_creates_axes():
+    daily = pd.Series(
+        [10, 20],
+        index=pd.date_range("2020-01-01", periods=2),
+        name="discharge",
+    )
+
+    fig, ax = plot_low_high_river_statistics(daily=daily)
+
+    assert ax.figure is fig
+    assert len(ax.lines) == 1
+    plt.close(fig)
+
+
+@pytest.mark.unittest
+def test_plot_low_high_river_statistics_requires_threshold_for_low_flow_periods():
+    daily = pd.Series(
+        [10],
+        index=pd.to_datetime(["2020-01-01"]),
+        name="discharge",
+    )
+    fig, ax = plt.subplots()
+
+    with pytest.raises(ValueError, match="low_flow_threshold is required"):
+        plot_low_high_river_statistics(
+            daily=daily,
+            low_flow_periods=pd.DataFrame(),
+            ax=ax,
+        )
+
+    plt.close(fig)
+
+
+@pytest.mark.unittest
 def test_save_river_statistics_plots_saves_full_period_and_years(tmp_path):
-    import matplotlib.pyplot as plt
 
     daily = pd.Series(
         [1, 2, 3],
@@ -321,7 +634,6 @@ def test_save_river_statistics_plots_saves_full_period_and_years(tmp_path):
 
 @pytest.mark.unittest
 def test_save_river_statistics_plots_supports_timezone_aware_dates(tmp_path):
-    import matplotlib.pyplot as plt
 
     daily = pd.Series(
         [1, 2, 3],

@@ -170,18 +170,25 @@ def test_calculate_characteristic_timeseries_statistics_handles_empty_series():
 
 
 @pytest.mark.unittest
-def test_calculate_characteristic_timeseries_statistics_requires_datetime_index():
-    series = pd.Series([1, 2], index=[0, 1])
-
-    with pytest.raises(TypeError, match="DatetimeIndex"):
-        bereken_kenmerkende_waarden(series)
-
-
-@pytest.mark.unittest
-def test_calculate_characteristic_timeseries_statistics_rejects_nat_index():
-    series = pd.Series([1], index=pd.DatetimeIndex([pd.NaT]))
-
-    with pytest.raises(ValueError, match="must not contain NaT"):
+@pytest.mark.parametrize(
+    ("series", "error", "message"),
+    [
+        ([1], TypeError, "pandas Series"),
+        (pd.Series([1], index=["2020-01-01"]), TypeError, "DatetimeIndex"),
+        (
+            pd.Series([1], index=pd.DatetimeIndex([pd.NaT])),
+            ValueError,
+            "must not contain NaT",
+        ),
+    ],
+    ids=[
+        "not_series",
+        "invalid_index",
+        "nat_index",
+    ],
+)
+def test_calculate_characteristic_timeseries_statistics_input(series, error, message):
+    with pytest.raises(error, match=message):
         bereken_kenmerkende_waarden(series)
 
 
