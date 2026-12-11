@@ -27,6 +27,7 @@ def test_get_default_stations_returns_maas_station_lists():
     assert "maastricht.borgharen.maas.beneden" in station_list_q
     assert "maastricht.borgharen.maas.beneden" in station_list_h
 
+
 @pytest.mark.unittest
 @pytest.mark.parametrize("region", ["Kust", "RMM"])
 def test_get_default_stations_marks_unconfigured_regions_as_not_implemented(region):

@@ -4,15 +4,16 @@ import numpy as np
 import pandas as pd
 
 
-def timeseries_statistics(df: pd.DataFrame) -> dict[str, int | float | str]:
+def timeseries_statistics(
+    df: pd.DataFrame,
+) -> dict[str, int | float | str]:
     """
     Calculate some characteristic statistics (Kenmerkende waarden rivieren) for
     timeseries.
 
     The input dataframe must contain at least these columns:
-
-    - ``datum``: measurement date or timestamp
-    - ``values``: measured value
+        - ``datum``: measurement date or timestamp
+        - ``values``: measured value
 
     Parameters
     ----------

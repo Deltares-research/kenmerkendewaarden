@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from kenmerkendewaarden.characteristic_timeseries_statistics import (
-    timeseries_statistics,bereken_kenmerkende_waarden, write_statistics
+    timeseries_statistics, bereken_kenmerkende_waarden, write_statistics
 )
 
 
@@ -12,7 +12,7 @@ def test_timeseries_statistics_calculates_statistics():
     df = pd.DataFrame(
         {
             "datum": pd.date_range("2020-01-01", periods=12),
-            "values": [1, 2, 3, np.nan, 4, 5, 6, np.nan,7,8,9,10],
+            "values": [1, 2, 3, np.nan, 4, 5, 6, np.nan, 7, 8, 9, 10],
         }
     )
 
@@ -119,7 +119,6 @@ def test_timeseries_statistics_requires_datum_and_values_columns(df):
         timeseries_statistics(df)
 
 
-
 @pytest.mark.unittest
 def test_calculate_characteristic_timeseries_statistics_aggregates_by_day_year_month():
     index = pd.to_datetime(
@@ -185,6 +184,7 @@ def test_calculate_characteristic_timeseries_statistics_rejects_nat_index():
     with pytest.raises(ValueError, match="must not contain NaT"):
         bereken_kenmerkende_waarden(series)
 
+
 @pytest.mark.unittest
 def test_write_statistics_writes_semicolon_separated_csv_files(tmp_path):
     all_statistics = pd.DataFrame({"N": [2], "gem": [12]})
@@ -215,5 +215,3 @@ def test_write_statistics_writes_semicolon_separated_csv_files(tmp_path):
             pd.read_csv(file_path, sep=";"),
             expected_df,
         )
-
-

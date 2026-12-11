@@ -673,14 +673,13 @@ def calc_independent_flood_peaks(
     return pd.DataFrame(peaks, columns=columns)
 
 
-
 def plot_low_flow_periods(
     daily: pd.Series,
     periods: pd.DataFrame,
     threshold: float,
     ax: Any = None,
     show_timeseries: bool = True,
-    ) -> tuple[Any, Any]:
+) -> tuple[Any, Any]:
     """
     Plot daily mean values and previously identified low-flow periods.
 
@@ -740,12 +739,13 @@ def plot_low_flow_periods(
 
     return fig, ax
 
+
 def plot_independent_flood_peaks(
     daily: pd.Series,
     peaks: pd.DataFrame,
     ax: Any = None,
     show_timeseries: bool = True,
-    ) -> tuple[Any, Any]:
+) -> tuple[Any, Any]:
     """
     Plot daily mean values and previously identified independent flood peaks.
 
@@ -772,9 +772,6 @@ def plot_independent_flood_peaks(
     tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
         Figure and axes containing the plot.
     """
-
-
-
     if ax is None:
         fig, ax = plt.subplots(figsize=(12, 5))
     else:
@@ -807,6 +804,7 @@ def plot_independent_flood_peaks(
     ax.grid(alpha=0.3)
 
     return fig, ax
+
 
 def plot_river_thresholds(
     low_flow_threshold: float | None = None,
@@ -934,13 +932,14 @@ def plot_low_high_river_statistics(
 
     return fig, ax
 
+
 def save_river_statistics_plots(
     fig,
     ax,
     daily: pd.Series,
     output_dir: str,
     filename: str = "river_statistics",
-    ) -> None:
+) -> None:
     """
     Save an existing plot for the full period and optionally per year.
 
