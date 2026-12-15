@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 import kenmerkendewaarden as kw
 from kenmerkendewaarden.low_high_river_statistics import (
+    _validated_series,
     calc_daily_mean_values,
     calc_independent_flood_peaks,
     calc_mean_values_for_period,
@@ -26,6 +27,67 @@ def test_plotting_functions_are_exported_from_package():
     assert callable(kw.plot_river_thresholds)
     assert callable(kw.plot_low_high_river_statistics)
     assert callable(kw.save_river_statistics_plots)
+
+
+@pytest.mark.unittest
+@pytest.mark.parametrize(
+    ("series", "error", "message"),
+    [
+        (
+            [1],
+            TypeError,
+            "must be a pandas Series")
+        ,
+        (
+            pd.Series([1], index=["2020-01-01"]),
+            TypeError,
+            "must have a DatetimeIndex"),
+        (
+            pd.Series([1], index=pd.DatetimeIndex([pd.NaT])),
+            ValueError,
+            "must not contain NaT values",
+        ),
+        (
+            pd.Series(["abc"], index=pd.to_datetime(["2020-01-01"])),
+            ValueError,
+            "Unable to parse string",
+        ),
+        (
+            pd.Series([np.inf], index=pd.to_datetime(["2020-01-01"])),
+            ValueError,
+            "must not contain infinite values",
+        ),
+
+    ],
+    ids=[
+        "not_pd_series",
+        "invalid_index",
+        "nat_index",
+        "non_numeric",
+        "infinity",
+    ],
+)
+def test_validated_series_invalid_input(series, error, message):
+    with pytest.raises(error, match=message):
+        _validated_series(series, "series")
+
+
+@pytest.mark.unittest
+def test_validated_series_valid_input():
+    series = pd.Series(
+        [2, np.nan, 1],
+        index=pd.to_datetime(["2020-01-03", "2020-01-02", "2020-01-01"]),
+        name="waterlevel",
+    )
+
+    result = _validated_series(series, "series")
+
+    expected = pd.Series(
+        [1.0, np.nan, 2.0],
+        index=pd.to_datetime(["2020-01-01", "2020-01-02", "2020-01-03"]),
+        name="waterlevel",
+    )
+    pd.testing.assert_series_equal(result, expected)
 
 
 @pytest.mark.unittest
