@@ -44,6 +44,9 @@ station_list = ['a12', 'ameland.nes', 'ameland.westgat', 'breskens.veerhaven', '
 # station_list = ['delfzijl', 'denhelder.marsdiep', 'harlingen.waddenzee', 'hoekvanholland', 
 #                 'ijmuiden.buitenhaven', 'oosterschelde.roompotsluis.buiten', 'scheveningen', 
 #                 'schiermonnikoog.waddenzee', 'stellendam.buitenhaven', 'vlieland.haven', 'vlissingen']
+# subset of 6 main coastal stations
+# station_list = ['delfzijl', 'denhelder.marsdiep', 'harlingen.waddenzee', 'hoekvanholland',
+#                 'ijmuiden.buitenhaven', 'vlissingen']
 # short list for testing
 # station_list = ["hoekvanholland","vlissingen"]
 
