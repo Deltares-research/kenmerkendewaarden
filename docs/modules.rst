@@ -80,3 +80,12 @@ kenmerkendewaarden.overschrijding
    :undoc-members:
    :show-inheritance:
    :member-order: bysource
+
+kenmerkendewaarden.low_high_river_statistics
+--------------------------------------------
+
+.. automodule:: kenmerkendewaarden.low_high_river_statistics
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :member-order: bysource
